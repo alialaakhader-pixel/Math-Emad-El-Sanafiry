@@ -188,7 +188,7 @@ export default function FloatingCalculator() {
         {engine === "tools" && math && tab === "vec" && <VectorPanel math={math} mode={mode} fmtV={fmtV}/>}
         {engine === "tools" && math && tab === "dist" && <DistPanel math={math}/>}
         {engine === "tools" && math && tab === "table" && <TablePanel runWith={runWith} fmtV={fmtV}/>}
-        {engine === "tools" && math && tab === "graph" && <GraphPanel math={math} mode={mode}/>}
+        {engine === "tools" && math && tab === "graph" && <GraphPanel math={math}/>}
         {engine === "tools" && math && tab === "geo" && <GeoPanel/>}
         {engine === "tools" && math && tab === "eq" && <EquationPanel math={math}/>}
         {engine === "tools" && math && tab === "mat" && <MatrixPanel math={math}/>}

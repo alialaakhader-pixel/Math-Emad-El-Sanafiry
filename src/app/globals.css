@@ -467,3 +467,5 @@ html[data-cskin=ocean]{--ck1:#2f7bff;--ck2:#22d3ee}html[data-cskin=rose]{--ck1:#
 .geo-svg{width:100%;max-height:190px;background:rgba(0,0,0,.2);border-radius:14px;margin:8px 0}
 .geo-res p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;margin:0 0 8px}.geo-res small{width:100%;color:var(--muted);font-size:11px;direction:rtl}
 .graph-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}.graph-row .input{flex:1;min-width:0}.graph-dot{width:14px;height:14px;border-radius:50%;flex:0 0 auto}.graph-canvas{width:100%;height:auto;border-radius:14px;background:rgba(0,0,0,.25);cursor:grab}
+
+.calc-modal .calc-tabs button.active,.calc-modal .calc-row button.on,.calc-modal .calc-toolbar button.on{background:linear-gradient(135deg,var(--ck1,#ff9d3d),var(--ck2,#e6761a));color:#fff;border-color:transparent;text-shadow:0 1px 2px rgba(0,0,0,.35)}

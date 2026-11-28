@@ -9,7 +9,8 @@ type Fn = { id: number; src: string };
 const COLORS = ["#7de2f0", "#ff8ab4", "#ffd36b", "#6ee7a1"];
 let uid = 3;
 
-export default function GraphPanel({ math, mode }: { math: MathApi; mode: "DEG" | "RAD" | "GRAD" }) {
+export default function GraphPanel({ math }: { math: MathApi; mode?: "DEG" | "RAD" | "GRAD" }) {
+  const [mode, setMode] = useState<"DEG" | "RAD">("RAD");
   const [fns, setFns] = useState<Fn[]>([{ id: 1, src: "x^2-4" }, { id: 2, src: "sin(x)" }]);
   const [view, setView] = useState({ cx: 0, cy: 0, s: 6 }); // s = half-range in x
   const [roots, setRoots] = useState<string[][]>([]);
@@ -64,7 +65,7 @@ export default function GraphPanel({ math, mode }: { math: MathApi; mode: "DEG" 
       onPointerDown={e => { const p = pos(e); drag.current = { x: p.x, y: p.y, cx: view.cx, cy: view.cy }; (e.target as Element).setPointerCapture(e.pointerId); }}
       onPointerMove={e => { const d = drag.current; if (!d) return; const p = pos(e); const sx = view.s, sy = view.s * 380 / 560; setView(v => ({ ...v, cx: d.cx - (p.x - d.x) * 2 * sx, cy: d.cy + (p.y - d.y) * 2 * sy })); }}
       onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}/>
-    <div className="calc-row wrap"><button type="button" onClick={() => zoom(0.7)} aria-label="تكبير"><ZoomIn size={15}/></button><button type="button" onClick={() => zoom(1.4)} aria-label="تصغير"><ZoomOut size={15}/></button><button type="button" onClick={() => setView({ cx: 0, cy: 0, s: 6 })} aria-label="إعادة الضبط"><Maximize2 size={15}/></button>{fns.length < 4 && <button type="button" onClick={() => setFns([...fns, { id: uid++, src: "" }])}><Plus size={15}/> دالة</button>}</div>
+    <div className="calc-row wrap"><button type="button" onClick={() => zoom(0.7)} aria-label="تكبير"><ZoomIn size={15}/></button><button type="button" onClick={() => zoom(1.4)} aria-label="تصغير"><ZoomOut size={15}/></button><button type="button" onClick={() => setView({ cx: 0, cy: 0, s: 6 })} aria-label="إعادة الضبط"><Maximize2 size={15}/></button><button type="button" onClick={() => setMode(m => m === "RAD" ? "DEG" : "RAD")} aria-label="وحدة الزاوية">{mode === "RAD" ? "راديان" : "درجات"}</button>{fns.length < 4 && <button type="button" onClick={() => setFns([...fns, { id: uid++, src: "" }])}><Plus size={15}/> دالة</button>}</div>
     <p className="small">اسحب الرسم بإصبعك للتحريك. النقاط الملوّنة على المحور x هي جذور الدالة.</p>
     {fns.map((f, i) => errs[i] ? <p key={f.id} className="err small">الدالة {i + 1} غير صالحة. استخدم x كمتغير.</p> : roots[i]?.length ? <p key={f.id} className="small" dir="ltr" style={{ color: COLORS[i % COLORS.length] }}>y{fns.length > 1 ? i + 1 : ""}: x ≈ {roots[i].join(" ,  ")}</p> : null)}
   </div>;
