@@ -26,7 +26,7 @@ export default function GraphPanel({ math }: { math: MathApi; mode?: "DEG" | "RA
     const sx = view.s, sy = view.s * H / W;
     const X = (x: number) => (x - view.cx + sx) / (2 * sx) * W, Y = (y: number) => H / 2 - (y - view.cy) / sy * (H / 2);
     const step = (() => { const raw = sx / 3; const p = 10 ** Math.floor(Math.log10(raw)); const m = raw / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; })();
-    ctx.font = "11px sans-serif"; ctx.fillStyle = "rgba(200,215,255,.7)"; ctx.textAlign = "center";
+    ctx.direction = "ltr"; ctx.font = "11px sans-serif"; ctx.fillStyle = "rgba(200,215,255,.7)"; ctx.textAlign = "center";
     ctx.strokeStyle = "rgba(160,180,230,.16)"; ctx.lineWidth = 1; ctx.beginPath();
     for (let gx = Math.ceil((view.cx - sx) / step) * step; gx <= view.cx + sx; gx += step) { ctx.moveTo(X(gx), 0); ctx.lineTo(X(gx), H); }
     for (let gy = Math.ceil((view.cy - sy) / step) * step; gy <= view.cy + sy; gy += step) { ctx.moveTo(0, Y(gy)); ctx.lineTo(W, Y(gy)); }
