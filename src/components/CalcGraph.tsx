@@ -21,7 +21,7 @@ export default function GraphPanel({ math }: { math: MathApi; mode?: "DEG" | "RA
   useEffect(() => {
     const c = ref.current; if (!c) return; const ctx = c.getContext("2d"); if (!ctx) return;
     const W = c.width, H = c.height; ctx.clearRect(0, 0, W, H);
-    const k = mode === "DEG" ? Math.PI / 180 : mode === "GRAD" ? Math.PI / 200 : 1;
+    const k = mode === "DEG" ? Math.PI / 180 : 1;
     const sc = { sin: (x: number) => Math.sin(x * k), cos: (x: number) => Math.cos(x * k), tan: (x: number) => Math.tan(x * k), ln: Math.log };
     const sx = view.s, sy = view.s * H / W;
     const X = (x: number) => (x - view.cx + sx) / (2 * sx) * W, Y = (y: number) => H / 2 - (y - view.cy) / sy * (H / 2);
