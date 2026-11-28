@@ -2,17 +2,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Calculator, X, History, Delete, Trash2 } from "lucide-react";
 import CalcAi from "./CalcAi";
+import GeoPanel from "./CalcGeo";
+import GraphPanel from "./CalcGraph";
 import { normalizeArabicMath } from "@/lib/arabic-math";
 import { evalExpr, formatValue, toDMS, type Disp, type Vars } from "@/lib/calc-engine";
 import { SolvePanel, ComplexPanel, VectorPanel, DistPanel, TablePanel } from "./CalcPanels";
 import { solveCubic, solveLinearText, solveQuadratic, solveSystem2, solveSystem3, toAr, type Solution } from "@/lib/solver-steps";
 
 type Mode = "DEG" | "RAD" | "GRAD";
-type Tab = "sci" | "solve" | "graph" | "eq" | "mat" | "vec" | "cx" | "stat" | "dist" | "table" | "conv" | "base" | "calc";
+type Tab = "geo" | "sci" | "solve" | "graph" | "eq" | "mat" | "vec" | "cx" | "stat" | "dist" | "table" | "conv" | "base" | "calc";
 type MathApi = typeof import("mathjs");
 
 const TABS: { id: Tab; label: string }[] = [
-  { id: "sci", label: "علمية" }, { id: "solve", label: "SOLVE / CALC" }, { id: "eq", label: "معادلات" }, { id: "cx", label: "أعداد مركبة" }, { id: "mat", label: "مصفوفات" }, { id: "vec", label: "متجهات" }, { id: "dist", label: "توزيعات" }, { id: "table", label: "جدول" }, { id: "graph", label: "رسم" },
+  { id: "sci", label: "علمية" }, { id: "graph", label: "رسم الدوال" }, { id: "geo", label: "أشكال ومجسمات" }, { id: "solve", label: "SOLVE / CALC" }, { id: "eq", label: "معادلات" }, { id: "cx", label: "أعداد مركبة" }, { id: "mat", label: "مصفوفات" }, { id: "vec", label: "متجهات" }, { id: "dist", label: "توزيعات" }, { id: "table", label: "جدول" }, { id: "graph", label: "رسم" },
   { id: "stat", label: "إحصاء" }, { id: "conv", label: "تحويل" }, { id: "base", label: "أنظمة العد" }, { id: "calc", label: "تفاضل وتكامل" },
 ];
 
@@ -58,6 +60,9 @@ export default function FloatingCalculator() {
   const [vars, setVars] = useState<Vars>({});
   const [err, setErr] = useState("");
   const [arabicDigits, setArabicDigits] = useState(false);
+  const [skin, setSkin] = useState("violet");
+  useEffect(() => { try { const k = localStorage.getItem("calc-skin"); if (k) setSkin(k); } catch {} }, []);
+  useEffect(() => { document.documentElement.dataset.cskin = skin; try { localStorage.setItem("calc-skin", skin); } catch {} }, [skin]);
   const inputRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const caret = useRef<number | null>(null);
@@ -147,6 +152,7 @@ export default function FloatingCalculator() {
     {open && <div className="calc-overlay" onClick={e => { if (e.target === e.currentTarget) setOpen(false); }}>
       <div className="calc-modal glass" role="dialog" aria-modal="true" aria-label="الآلة الحاسبة المتطورة" ref={dialogRef} dir="rtl">
         <div className="calc-head"><strong><Calculator size={18}/> الآلة الحاسبة المتطورة</strong><span className="calc-solar" aria-hidden="true"/><em className="calc-model" dir="ltr">SANAFIRY · fx-ADVANCED</em><button className="icon-button" onClick={() => setOpen(false)} aria-label="إغلاق"><X size={18}/></button></div>
+        <div className="calc-skins" role="radiogroup" aria-label="لون الآلة">{(["violet", "ocean", "rose", "gold", "mint", "sunset"] as const).map(k => <button type="button" key={k} role="radio" aria-checked={skin === k} aria-label={k} className={`calc-skin sk-${k} ${skin === k ? "on" : ""}`} onClick={() => setSkin(k)}/>)}</div>
         <div className="calc-tabs" role="tablist" style={{ marginBottom: 6 }}>
           <button type="button" role="tab" aria-selected={engine === "casio"} className={engine === "casio" ? "active" : ""} onClick={() => setEngine("casio")}>كاسيو الكاملة</button>
           <button type="button" role="tab" aria-selected={engine === "tools"} className={engine === "tools" ? "active" : ""} onClick={() => setEngine("tools")}>أدوات إضافية (رسم، وحدات...)</button>
@@ -182,7 +188,8 @@ export default function FloatingCalculator() {
         {engine === "tools" && math && tab === "vec" && <VectorPanel math={math} mode={mode} fmtV={fmtV}/>}
         {engine === "tools" && math && tab === "dist" && <DistPanel math={math}/>}
         {engine === "tools" && math && tab === "table" && <TablePanel runWith={runWith} fmtV={fmtV}/>}
-        {engine === "tools" && math && tab === "graph" && <MiniGraph math={math} mode={mode}/>}
+        {engine === "tools" && math && tab === "graph" && <GraphPanel math={math} mode={mode}/>}
+        {engine === "tools" && math && tab === "geo" && <GeoPanel/>}
         {engine === "tools" && math && tab === "eq" && <EquationPanel math={math}/>}
         {engine === "tools" && math && tab === "mat" && <MatrixPanel math={math}/>}
         {engine === "tools" && math && tab === "stat" && <StatPanel math={math}/>}
@@ -198,26 +205,6 @@ function Out({ lines, error }: { lines: string[]; error?: string }) {
   return <div className="calc-out" dir="ltr">{error ? <p className="err">{error}</p> : lines.map((l, i) => <p key={i}>{l}</p>)}</div>;
 }
 const nums = (s: string) => s.split(/[\s,؛;]+/).filter(Boolean).map(x => Number(normalizeArabicMath(x))).filter(x => Number.isFinite(x));
-
-function MiniGraph({ math, mode }: { math: MathApi; mode: Mode }) {
-  const [f, setF] = useState("sin(x)"); const [range, setRange] = useState(6); const ref = useRef<HTMLCanvasElement>(null); const [error, setError] = useState("");
-  useEffect(() => {
-    const c = ref.current; if (!c) return; const ctx = c.getContext("2d"); if (!ctx) return;
-    const W = c.width, H = c.height; ctx.clearRect(0, 0, W, H);
-    let code: { evaluate: (s: object) => unknown };
-    try { const src = normalizeArabicMath(f).replace(/√/g, "sqrt"); if (/[;=\[\]{}'"`\\]/.test(src) || src.length > 120) throw new Error("x"); code = math.compile(src) as typeof code; setError(""); } catch { setError("دالة غير صالحة. مثال: x^2-4 أو sin(x)"); return; }
-    const k = mode === "DEG" ? Math.PI / 180 : mode === "GRAD" ? Math.PI / 200 : 1;
-    const sc = { sin: (x: number) => Math.sin(x * k), cos: (x: number) => Math.cos(x * k), tan: (x: number) => Math.tan(x * k), ln: Math.log };
-    const xs = (x: number) => (x + range) / (2 * range) * W; const ys = (y: number) => H / 2 - y / range * (H / 2);
-    ctx.strokeStyle = "rgba(160,180,230,.18)"; ctx.lineWidth = 1; ctx.beginPath();
-    for (let i = -Math.floor(range); i <= range; i++) { ctx.moveTo(xs(i), 0); ctx.lineTo(xs(i), H); ctx.moveTo(0, ys(i)); ctx.lineTo(W, ys(i)); } ctx.stroke();
-    ctx.strokeStyle = "rgba(200,215,255,.6)"; ctx.beginPath(); ctx.moveTo(xs(0), 0); ctx.lineTo(xs(0), H); ctx.moveTo(0, ys(0)); ctx.lineTo(W, ys(0)); ctx.stroke();
-    ctx.strokeStyle = "#7de2f0"; ctx.lineWidth = 2.2; ctx.beginPath(); let pen = false;
-    for (let px = 0; px <= W; px += 1) { const x = px / W * 2 * range - range; let y = NaN; try { y = Number(code.evaluate({ ...sc, x })); } catch { y = NaN; } if (!Number.isFinite(y) || Math.abs(y) > range * 6) { pen = false; continue; } if (pen) ctx.lineTo(px, ys(y)); else { ctx.moveTo(px, ys(y)); pen = true; } }
-    ctx.stroke();
-  }, [f, range, math, mode]);
-  return <div className="calc-panel"><label className="small">y = f(x)</label><input className="input" dir="ltr" value={f} onChange={e => setF(e.target.value)}/><canvas ref={ref} width={560} height={340} className="calc-canvas" aria-label="رسم الدالة"/>{error && <p className="err small">{error}</p>}<div className="calc-row"><button type="button" onClick={() => setRange(r => Math.max(1, r / 1.5))}>تكبير +</button><button type="button" onClick={() => setRange(r => Math.min(200, r * 1.5))}>تصغير −</button><span className="small">المدى: ±{range.toFixed(1)}</span></div></div>;
-}
 
 function EquationPanel({ math }: { math: MathApi }) {
   void math;

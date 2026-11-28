@@ -109,18 +109,18 @@ html[data-theme="light"] .glass,html[data-theme="light"] .glass-panel,html[data-
 .exam-progress{height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin-bottom:16px}.exam-progress>i{display:block;height:100%;background:linear-gradient(90deg,#a88cff,#7de2f0);transition:width .3s}
 
 /* ===== Upgrade: floating calculator ===== */
-.calc-fab{position:fixed;z-index:80;bottom:22px;left:22px;width:62px;height:62px;border-radius:20px;border:1px solid rgba(255,255,255,.35);background:linear-gradient(135deg,#7a5cff,#1bb6d4);color:#fff;display:grid;place-items:center;box-shadow:0 12px 34px rgba(90,80,255,.5);transition:transform .2s}
+.calc-fab{position:fixed;z-index:80;bottom:22px;left:22px;width:62px;height:62px;border-radius:20px;border:1px solid rgba(255,255,255,.35);background:linear-gradient(135deg,var(--ck1,#7a5cff),var(--ck2,#1bb6d4));color:#fff;display:grid;place-items:center;box-shadow:0 12px 34px rgba(90,80,255,.5);transition:transform .2s}
 .calc-fab:hover{transform:scale(1.08) rotate(-4deg)}.calc-fab-ring{position:absolute;inset:-6px;border-radius:24px;border:2px solid rgba(125,226,240,.6);animation:ringPulse 2.4s infinite}
 @keyframes ringPulse{0%{transform:scale(.92);opacity:.9}100%{transform:scale(1.25);opacity:0}}
 .calc-overlay{position:fixed;inset:0;z-index:90;background:rgba(5,8,22,.55);backdrop-filter:blur(4px);display:grid;place-items:center;padding:12px}
 .calc-modal{width:min(560px,100%);max-height:94vh;overflow:auto;border-radius:24px;padding:16px;background:rgba(18,27,50,.72)!important;color:var(--text)}
 html[data-theme="light"] .calc-modal{background:rgba(255,255,255,.8)!important}
 .calc-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.calc-head strong{display:flex;gap:8px;align-items:center}
-.calc-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px}.calc-tabs button{flex:0 0 auto;padding:7px 12px;border-radius:10px;border:1px solid var(--line-strong);background:transparent;color:var(--muted);font-size:13px;font-weight:600}.calc-tabs button.active{background:linear-gradient(135deg,#7a5cff,#1bb6d4);color:#fff;border-color:transparent}
+.calc-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px}.calc-tabs button{flex:0 0 auto;padding:7px 12px;border-radius:10px;border:1px solid var(--line-strong);background:transparent;color:var(--muted);font-size:13px;font-weight:600}.calc-tabs button.active{background:linear-gradient(135deg,var(--ck1,#7a5cff),var(--ck2,#1bb6d4));color:#fff;border-color:transparent}
 .calc-display{background:rgba(0,0,0,.25);border-radius:16px;padding:12px 14px;margin-bottom:10px}html[data-theme="light"] .calc-display{background:rgba(30,40,90,.08)}
 .calc-input{width:100%;background:none;border:0;outline:0;font-size:26px;font-family:ui-monospace,Menlo,monospace;color:var(--text);text-align:left}
 .calc-result{min-height:26px;font-size:20px;color:var(--cyan);text-align:left;font-family:ui-monospace,monospace;overflow-wrap:anywhere}.calc-result.err,.err{color:#ff7b8f}
-.calc-toolbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.calc-toolbar button,.calc-row button{padding:6px 11px;border-radius:9px;border:1px solid var(--line-strong);background:rgba(255,255,255,.06);color:var(--text);font-size:12px;font-weight:700}.calc-toolbar button.on,.calc-row button.on{background:#7a5cff;border-color:#7a5cff;color:#fff}
+.calc-toolbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.calc-toolbar button,.calc-row button{padding:6px 11px;border-radius:9px;border:1px solid var(--line-strong);background:rgba(255,255,255,.06);color:var(--text);font-size:12px;font-weight:700}.calc-toolbar button.on,.calc-row button.on{background:var(--ck1,#7a5cff);border-color:var(--ck1,#7a5cff);color:#fff}
 .calc-mem{font-size:12px;color:var(--muted);margin-bottom:6px;direction:ltr}
 .calc-keys{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;direction:ltr}.calc-keys button{height:46px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.08);color:var(--text);font-size:15px;font-weight:700;transition:transform .08s,background .15s}.calc-keys button:active{transform:scale(.94)}
 .calc-keys .k-n{background:rgba(255,255,255,.14)}.calc-keys .k-op{background:rgba(168,140,255,.28)}.calc-keys .k-eq{background:linear-gradient(135deg,#7a5cff,#1bb6d4);color:#fff;border:0}
@@ -459,3 +459,11 @@ html[data-theme="light"] .chat-time{color:#667781}.chat-tick{color:#8fd6ff}
 .lec-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px}
 .lec-tools .btn{min-height:44px;font-size:13px;padding:8px 14px}
 .lec-note{width:100%;min-height:130px;resize:vertical}
+
+html[data-cskin=ocean]{--ck1:#2f7bff;--ck2:#22d3ee}html[data-cskin=rose]{--ck1:#ec4899;--ck2:#f97316}html[data-cskin=gold]{--ck1:#d99a1c;--ck2:#f5d76e}html[data-cskin=mint]{--ck1:#10b981;--ck2:#84cc16}html[data-cskin=sunset]{--ck1:#f43f5e;--ck2:#fbbf24}
+.calc-skins{display:flex;gap:10px;justify-content:center;margin:0 0 8px}.calc-skin{width:30px;height:30px;border-radius:50%;border:2px solid transparent;padding:0;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35)}.calc-skin.on{border-color:#fff;transform:scale(1.15)}
+.sk-violet{background:linear-gradient(135deg,#7a5cff,#1bb6d4)}.sk-ocean{background:linear-gradient(135deg,#2f7bff,#22d3ee)}.sk-rose{background:linear-gradient(135deg,#ec4899,#f97316)}.sk-gold{background:linear-gradient(135deg,#d99a1c,#f5d76e)}.sk-mint{background:linear-gradient(135deg,#10b981,#84cc16)}.sk-sunset{background:linear-gradient(135deg,#f43f5e,#fbbf24)}
+.calc-modal{border-top:3px solid var(--ck1,#7a5cff)}
+.geo-svg{width:100%;max-height:190px;background:rgba(0,0,0,.2);border-radius:14px;margin:8px 0}
+.geo-res p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;margin:0 0 8px}.geo-res small{width:100%;color:var(--muted);font-size:11px;direction:rtl}
+.graph-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}.graph-row .input{flex:1;min-width:0}.graph-dot{width:14px;height:14px;border-radius:50%;flex:0 0 auto}.graph-canvas{width:100%;height:auto;border-radius:14px;background:rgba(0,0,0,.25);cursor:grab}
