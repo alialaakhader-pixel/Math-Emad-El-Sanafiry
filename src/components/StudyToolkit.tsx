@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Play, Pause, RotateCcw, Plus, Trash2, CalendarClock, Timer, ListChecks, NotebookPen } from "lucide-react";
+import Link from "next/link";
+import { readSaved } from "@/components/LectureTools";
+import { Bookmark, Play, Pause, RotateCcw, Plus, Trash2, CalendarClock, Timer, ListChecks, NotebookPen } from "lucide-react";
 
 const fmt = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 function usePersisted<T>(key: string, initial: T) {
@@ -17,8 +19,12 @@ export default function StudyToolkit() {
   const [note, setNote] = usePersisted<string>("study-note", "");
   const [bacDate, setBacDate] = usePersisted<string>("study-bac-date", "");
   useEffect(() => { if (!running) return; const i = setInterval(() => setLeft(l => { if (l <= 1) { setRunning(false); setSessions(s => s + 1); return minutes * 60; } return l - 1; }), 1000); return () => clearInterval(i); }, [running, minutes, setSessions]);
+  const [savedLecs, setSavedLecs] = useState<{ id: string; title: string }[]>([]);
+  useEffect(() => { setSavedLecs(readSaved()); }, []);
+  function unsave(id: string) { const l = readSaved().filter(x => x.id !== id); localStorage.setItem("lec-saved", JSON.stringify(l)); setSavedLecs(l); }
   const days = bacDate ? Math.ceil((new Date(bacDate).getTime() - Date.now()) / 86400000) : null;
   return <div className="dashboard-list-grid">
+    <section className="panel"><h2><Bookmark size={18}/> محاضراتي المحفوظة</h2>{savedLecs.length ? savedLecs.map(l => <div key={l.id} className="goal-row"><Link href={`/lecture/${l.id}`} style={{ flex: 1 }}>{l.title}</Link><button type="button" className="inline-action" aria-label="إزالة" onClick={() => unsave(l.id)}><Trash2 size={14}/></button></div>) : <p className="small">لسه مفيش محاضرات محفوظة. افتح أي محاضرة واضغط «احفظ المحاضرة».</p>}</section>
     <section className="panel toolkit"><h2><Timer size={18}/> مؤقت التركيز (بومودورو)</h2><div className="toolkit-time">{fmt(left)}</div>
       <div className="toolkit-row"><button type="button" className="btn btn-primary" onClick={() => setRunning(!running)}>{running ? <Pause size={16}/> : <Play size={16}/>}{running ? "إيقاف مؤقت" : "ابدأ"}</button><button type="button" className="btn btn-outline" onClick={() => { setRunning(false); setLeft(minutes * 60); }}><RotateCcw size={15}/> إعادة</button></div>
       <div className="toolkit-row">{[15, 25, 45, 60].map(m => <button type="button" key={m} className={`tag ${minutes === m ? "purple" : ""}`} onClick={() => { setMinutes(m); setLeft(m * 60); setRunning(false); }}>{m} د</button>)}</div>

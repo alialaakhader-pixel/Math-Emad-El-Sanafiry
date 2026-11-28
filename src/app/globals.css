@@ -456,3 +456,6 @@ html[data-theme="light"] .chat-time{color:#667781}.chat-tick{color:#8fd6ff}
 .ssearch-list a:hover,.ssearch-list a:focus{background:var(--surface2,rgba(255,255,255,.07))}
 .ssearch-list em{font-style:normal;font-size:11px;color:#22c55e;white-space:nowrap}
 .ssearch-list p{padding:14px 8px;color:var(--muted);font-size:13px}
+.lec-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px}
+.lec-tools .btn{min-height:44px;font-size:13px;padding:8px 14px}
+.lec-note{width:100%;min-height:130px;resize:vertical}
